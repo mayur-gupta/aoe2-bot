@@ -1,0 +1,80 @@
+# AoE2 bot settings. Screen regions live in calibration.json,
+# which `python -m aoe2bot calibrate` writes for you.
+
+[game]
+# Executables the bot attaches to: Definitive Edition, HD, and the 1999 original.
+process_names = ["AoE2DE_s.exe", "AoK HD.exe", "age2_x1.exe", "empires2.exe"]
+game_speed = 1.7      # DE's "Normal" speed runs 1.7 game seconds per real second
+tick_seconds = 1.0    # how often the bot looks at the screen and decides
+
+[input]
+backend = "software"  # "software" (Windows SendInput) or "pico" (a real USB HID device)
+pico_port = "COM5"    # the Pico's *data* serial port; only used when backend = "pico"
+key_delay = 0.05      # pause after each key press or click, in seconds
+pause_key = "f12"     # toggles the bot on and off; it also pauses whenever the game isn't focused
+
+# In-game hotkeys. CHECK THESE against Options > Hotkeys in your game:
+# they depend on which hotkey profile you use.
+[hotkeys]
+select_tc = "h"            # selects the Town Center and moves the camera onto it
+train_villager = "q"       # with the Town Center selected
+select_builder = "5"       # control group holding your builder villager (you assign it with ctrl+5)
+build_house = ["q", "q"]   # with a villager selected: open the economic build menu, then pick House
+cancel = "esc"
+idle_villager = "."        # selects the next idle villager and moves the camera onto it
+
+[economy]
+villager_train_time = 25     # game seconds
+villagers_queued_ahead = 1   # keep this many villagers' worth of work queued so the TC never idles
+house_margin = 2             # start a house when free population drops to this
+house_timeout = 45           # game seconds to wait for the cap to rise before trying again
+house_rings = [1.0, 1.5, 2.0]  # house spots around the TC, in Town-Center sizes from its centre
+house_tries = 4              # spots to click per attempt; taken or blocked spots are just skipped
+
+# `play` and `ask`: Claude looks at a screenshot each turn and picks actions.
+# Needs an API key in the ANTHROPIC_API_KEY environment variable. Every turn is billed.
+[claude]
+model = "claude-opus-5-5"   # claude-sonnet-5-5 or claude-haiku-5-5 cost less per turn (see README)
+effort = "low"              # low | medium | high: more thinking per turn plays better, slower and dearer
+image_width = 1280          # screenshot width sent to Claude, in pixels (320-1568)
+max_actions = 8             # actions Claude may take in one turn
+min_turn_seconds = 2.0      # shortest time between turns
+max_dollars = 5.0           # `play` stops once its estimated cost reaches this
+refusal_fallback = true     # if Claude declines a turn, the API retries it on another model
+
+# What Claude can build: the keys that open a villager's build menu and pick the building.
+# CHECK THESE against Options > Hotkeys (villager build commands).
+[claude.build]
+house = ["q", "q"]
+mill = ["q", "w"]
+lumber_camp = ["q", "e"]
+mining_camp = ["q", "r"]
+farm = ["q", "a"]
+blacksmith = ["q", "s"]
+barracks = ["w", "q"]
+archery_range = ["w", "w"]
+stable = ["w", "e"]
+
+# What Claude can train. select: the hotkey that selects the building (it also moves the
+# camera there); key: the unit's button. select = "" means Claude selects the building by
+# clicking it first. CHECK THESE against Options > Hotkeys. villager uses the same keys as
+# [hotkeys] above, which `test-input --game` checks.
+[claude.train]
+villager = { select = "h", key = "q", building = "Town Center" }
+militia = { select = "ctrl+b", key = "q", building = "Barracks" }
+spearman = { select = "ctrl+b", key = "w", building = "Barracks" }
+archer = { select = "ctrl+a", key = "q", building = "Archery Range" }
+skirmisher = { select = "ctrl+a", key = "w", building = "Archery Range" }
+scout_cavalry = { select = "ctrl+s", key = "q", building = "Stable" }
+knight = { select = "ctrl+s", key = "w", building = "Stable" }
+
+# What Claude can research, in the same form. CHECK THESE against Options > Hotkeys.
+[claude.research]
+loom = { select = "h", key = "w", building = "Town Center" }
+wheelbarrow = { select = "h", key = "e", building = "Town Center" }
+feudal_age = { select = "h", key = "r", building = "Town Center" }
+castle_age = { select = "h", key = "r", building = "Town Center" }
+imperial_age = { select = "h", key = "r", building = "Town Center" }
+double_bit_axe = { select = "", key = "q", building = "Lumber Camp" }
+horse_collar = { select = "", key = "q", building = "Mill" }
+gold_mining = { select = "", key = "q", building = "Mining Camp" }
